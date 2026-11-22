@@ -179,7 +179,10 @@ export async function bootstrap(
    */
   app.use(auditRequestContextMiddleware);
 
-  const document = await setupSwagger(app, bootstrapOptions?.internalSdkGeneration);
+  let document: Awaited<ReturnType<typeof setupSwagger>> | undefined;
+  if (process.env.SWAGGER_ENABLED === 'true' || process.env.NODE_ENV !== 'production') {
+    document = await setupSwagger(app, bootstrapOptions?.internalSdkGeneration);
+  }
 
   /*
    * A PinoLogger, not the Nest `Logger` adapter: the adapter would log the filter's message text as `context`
